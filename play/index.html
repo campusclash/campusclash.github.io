@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Campus Clash: University Showdown</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Campus Clash">
+<meta name="theme-color" content="#05030b">
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <div id="ui">
+    <div id="s-load" class="screen on">
+      <div class="t px">CAMPUS CLASH</div>
+      <div class="st px">UNIVERSITY SHOWDOWN</div>
+      <div id="loadbar"><div id="loadfill"></div></div>
+      <div id="loadmsg" class="px">LOADING ASSETS...</div>
+      <div id="loadwarn"></div>
+    </div>
+
+    <div id="s-menu" class="screen">
+      <img id="menuL" class="menuChar l" alt=""><img id="menuR" class="menuChar r" alt="">
+      <div class="title-wrap"><div class="title" id="title">CAMPUS<br>CLASH</div><div class="subtitle">UNIVERSITY SHOWDOWN</div></div>
+      <div class="menu-list" id="mainList">
+        <button class="mbtn" data-act="play">PLAY</button>
+        <button class="mbtn" data-act="howto">HOW TO PLAY</button>
+        <button class="mbtn" data-act="settings">SETTINGS</button>
+        <button class="mbtn" data-act="yearbook">YEARBOOK</button>
+        <button class="mbtn" data-act="create">CREATE FIGHTER</button>
+        <button class="mbtn" data-act="credits">CREDITS</button>
+      </div>
+      <div class="menu-list hidden" id="playList">
+        <button class="mbtn" data-act="story">STORY MODE</button>
+        <button class="mbtn" data-act="2p">2 PLAYERS · LOCAL</button>
+        <button class="mbtn" data-act="cpu">1 PLAYER · VS CPU</button>
+        <button class="mbtn" data-act="tour">SQUAD TOURNAMENT</button>
+        <button class="mbtn" data-act="training">TRAINING MODE</button>
+        <button class="mbtn" data-act="back">BACK</button>
+      </div>
+      <div class="menu-foot">23 STUDENTS · 7 ARENAS · 1 CHAMPION &nbsp;|&nbsp; ARROWS/W-S + ENTER, OR MOUSE</div>
+      <div class="corner" style="right:14px"><button class="sbtn" id="muteBtn">SOUND: ON</button><button class="sbtn" id="fsBtn">FULLSCREEN</button></div>
+    </div>
+
+    <div id="s-select" class="screen">
+      <div class="hdr">CHOOSE YOUR FIGHTER</div>
+      <div class="sub" id="selSub"></div>
+      <div class="side l" id="sideL"></div>
+      <div id="grid"></div>
+      <div class="side r" id="sideR"></div>
+      <div id="selFoot"></div>
+    </div>
+
+    <div id="s-stage" class="screen">
+      <div class="hdr">SELECT ARENA</div>
+      <div id="stPrev"></div>
+      <div id="stName"></div>
+      <div id="stDesc"></div>
+      <div id="stRow"></div>
+    </div>
+
+    <div id="s-vs" class="screen"></div>
+    <div id="s-fight" class="screen"></div>
+    <div id="s-results" class="screen"></div>
+    <div id="s-story" class="screen"></div>
+
+    <div id="ov-pause" class="overlay"><div class="panel" id="pausePanel">
+      <h2>PAUSED</h2>
+      <button class="mbtn" data-act="resume">RESUME</button>
+      <button class="mbtn" data-act="restart">RESTART MATCH</button>
+      <button class="mbtn" data-act="moves">MOVE LIST</button>
+      <button class="mbtn" data-act="settings">SETTINGS</button>
+      <button class="mbtn" data-act="fullscreen">FULLSCREEN</button>
+      <button class="mbtn" data-act="quit">MAIN MENU</button>
+    </div></div>
+    <div id="ov-howto" class="overlay"><div class="panel" id="howPanel"></div></div>
+    <div id="ov-settings" class="overlay"><div class="panel" id="setPanel"></div></div>
+    <div id="ov-credits" class="overlay"><div class="panel" id="credPanel"></div></div>
+    <div id="ov-yearbook" class="overlay"><div class="panel" id="ybPanel"></div></div>
+    <div id="ov-lab" class="overlay"><div class="panel" id="labPanel" style="width:1100px;max-width:98%"></div></div>
+    <div id="ov-create" class="overlay"><div class="panel" id="createPanel" style="width:1000px;max-width:98%"></div></div>
+    <div id="ov-story" class="overlay"><div class="panel" id="storyPanel" style="width:980px;max-width:98%"></div></div>
+    <div id="ov-tour" class="overlay"><div class="panel" id="tourPanel" style="width:1180px;max-width:98%"></div></div>
+    <div id="ov-art" class="overlay"><div class="panel" id="artPanel"></div></div>
+  </div>
+  <div id="crt"></div>
+  <div id="toasts"></div>
+</div>
+<script src="assets/assets.js"></script>
+<script src="assets/story_assets.js"></script>
+<script src="js/version.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

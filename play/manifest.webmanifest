@@ -1,0 +1,18 @@
+{
+  "name": "Campus Clash",
+  "short_name": "Campus Clash",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05030b",
+  "theme_color": "#05030b",
+  "icons": [
+    {
+      "src": "assets/icon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
