@@ -19,7 +19,7 @@ body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:system-u
 .px{font-family:'PS2P',monospace}
 
 /* ---------- hero: a little fight ---------- */
-.hero{position:relative;height:min(100vh,860px);min-height:560px;overflow:hidden;isolation:isolate}
+.hero{position:relative;height:min(64vh,620px);min-height:440px;overflow:hidden;isolation:isolate}
 .bg{position:absolute;inset:-6%;background:url(assets/arena0.webp) center/cover;animation:pan 26s ease-in-out infinite alternate;z-index:-3}
 @keyframes pan{from{transform:scale(1.06) translateX(-1.5%)}to{transform:scale(1.14) translateX(1.5%)}}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(5,3,11,.55),rgba(5,3,11,.15) 35%,rgba(5,3,11,.35) 70%,var(--bg))}
@@ -42,7 +42,7 @@ body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:system-u
 .timer{font-size:clamp(16px,3vw,28px);color:#fff;background:#0b0820;border:3px solid #fff;box-shadow:0 0 0 3px #000;padding:8px 10px;min-width:2.6em;text-align:center}
 
 /* fighters */
-.ftr{position:absolute;bottom:4%;height:min(64vh,560px);z-index:2;direction:ltr}
+.ftr{position:absolute;bottom:60px;height:min(48vh,460px);z-index:2;direction:ltr}
 .ftr img{height:100%;display:block;image-rendering:pixelated;filter:drop-shadow(0 10px 18px rgba(0,0,0,.7))}
 .ftr .body{height:100%;animation:breathe 1.6s ease-in-out infinite}
 @keyframes breathe{50%{transform:translateY(6px) scaleY(.985)}}
@@ -65,7 +65,7 @@ body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:system-u
 @keyframes pow{0%{transform:scale(.2) rotate(-12deg);opacity:1}40%{transform:scale(1.25) rotate(6deg)}100%{transform:scale(1) translateY(-40px);opacity:0}}
 
 /* title */
-.title{position:absolute;top:21%;left:0;right:0;text-align:center;z-index:3;pointer-events:none}
+.title{position:absolute;top:15%;left:0;right:0;text-align:center;z-index:3;pointer-events:none}
 h1{font-size:clamp(34px,8.5vw,88px);line-height:1.12;color:var(--gold);text-shadow:4px 4px 0 #8a3b00,8px 8px 0 #000;letter-spacing:2px;display:inline-block;animation:slam .7s .5s cubic-bezier(.2,1.6,.4,1) both,glow 2.4s 1.4s ease-in-out infinite}
 @keyframes slam{from{transform:scale(3.5);opacity:0;filter:blur(6px)}to{transform:none;opacity:1}}
 @keyframes glow{50%{text-shadow:4px 4px 0 #8a3b00,8px 8px 0 #000,0 0 32px rgba(255,207,58,.65)}}
@@ -77,12 +77,10 @@ h1{font-size:clamp(34px,8.5vw,88px);line-height:1.12;color:var(--gold);text-shad
 @keyframes vs{0%{opacity:0;transform:translate(-50%,-50%) scale(4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
 .flash.on{animation:flash .35s ease-out}
-@keyframes flash{0%{opacity:.85}100%{opacity:0}}
-.cta{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:4;font-size:16px;font-weight:800;color:#fff;text-decoration:none;background:rgba(0,0,0,.55);border:2px solid #fff;padding:12px 16px;animation:fadeup .6s 1.6s both,bob 1.4s 2.2s ease-in-out infinite;white-space:nowrap}
-@keyframes bob{50%{transform:translate(-50%,6px)}}
+@keyframes flash{0%{opacity:.45}100%{opacity:0}}
 
 /* ---------- downloads ---------- */
-main{max-width:980px;margin:0 auto;padding:30px 16px 60px;position:relative}
+main{max-width:980px;margin:-70px auto 0;padding:0 16px 50px;position:relative;z-index:5}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .card{background:var(--panel);border:3px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:14px;position:relative}
 .card.me{border-color:var(--gold);animation:me 2s ease-in-out infinite}
@@ -112,9 +110,31 @@ b{color:#fff}
 footer{text-align:center;color:#6f66a3;font-size:11px;padding:20px;line-height:2}
 footer a{color:var(--dim)}
 @media (max-width:700px){
-  .ftr{height:44vh;bottom:9%}
-  .title{top:17%}
+  .hero{height:56vh;min-height:360px;max-height:520px}
+  .hud{top:10px;gap:8px}
+  .bar .nm{font-size:7px;margin-bottom:4px}
+  .hp{height:10px;border-width:2px}
+  .timer{font-size:14px;padding:5px 6px;border-width:2px}
+  .title{top:13%}
+  h1{font-size:clamp(30px,10vw,48px);text-shadow:3px 3px 0 #8a3b00,5px 5px 0 #000}
+  .sub{font-size:8px;margin-top:10px}
+  .ver{font-size:8px;margin-top:10px;padding:6px 8px}
+  .ftr{height:30vh;max-height:260px;bottom:62px}
+  .ftr.l{left:-6vw}.ftr.r{right:-6vw}
+  .vs{top:66%}
   .ftr.l.hit{animation-name:lungeLs}.ftr.r.hit{animation-name:lungeRs}
+  main{margin-top:-50px;padding:0 12px 40px}
+  .cards{grid-template-columns:1fr;gap:14px}
+  .card{padding:18px 16px;gap:12px}
+  .card h2{font-size:20px}
+  .btn{font-size:19px;padding:16px 10px}
+  ol{font-size:14px;padding-right:18px}
+  .note{padding:16px;font-size:14px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .hero{height:100vh;min-height:0;max-height:none}
+  .ftr{height:58vh}
+  .title{top:16%}
 }
 @keyframes lungeLs{30%{transform:translateX(12vw)}}
 @keyframes lungeRs{30%{transform:translateX(-12vw)}}
@@ -141,7 +161,6 @@ footer a{color:var(--dim)}
     <div class="vs px" id="vs">VS</div>
   </div>
   <div class="flash" id="flash"></div>
-  <a class="cta" href="#get">▼ تحميل اللعبة ▼</a>
 </header>
 
 <main id="get">
