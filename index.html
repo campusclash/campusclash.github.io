@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Campus Clash — تحميل اللعبة</title>
-<meta name="description" content="Campus Clash: University Showdown — لعبة قتال الجامعة. حمّلها على أندرويد أو ويندوز.">
+<meta name="description" content="Campus Clash: University Showdown — لعبة قتال الجامعة. حمّلها على أندرويد أو آيفون أو ويندوز.">
 <meta property="og:title" content="Campus Clash: University Showdown">
-<meta property="og:description" content="حمّل اللعبة على أندرويد أو ويندوز — التحديثات بتوصل لحالها">
+<meta property="og:description" content="حمّل اللعبة على أندرويد أو آيفون أو ويندوز — التحديثات بتوصل لحالها">
 <meta property="og:image" content="https://campusclash.github.io/assets/arena0.webp">
 <meta name="theme-color" content="#05030b">
 <link rel="icon" href="assets/icon.png">
@@ -80,8 +80,8 @@ h1{font-size:clamp(34px,8.5vw,88px);line-height:1.12;color:var(--gold);text-shad
 @keyframes flash{0%{opacity:.45}100%{opacity:0}}
 
 /* ---------- downloads ---------- */
-main{max-width:980px;margin:-70px auto 0;padding:0 16px 50px;position:relative;z-index:5}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+main{max-width:1180px;margin:-70px auto 0;padding:0 16px 50px;position:relative;z-index:5}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .card{background:var(--panel);border:3px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:14px;position:relative}
 .card.me{border-color:var(--gold);animation:me 2s ease-in-out infinite}
 @keyframes me{50%{box-shadow:0 0 0 3px rgba(255,207,58,.25),0 0 46px rgba(255,207,58,.25)}}
@@ -96,6 +96,9 @@ main{max-width:980px;margin:-70px auto 0;padding:0 16px 50px;position:relative;z
 .btn.win{background:var(--blue);color:#04101e;box-shadow:0 6px 0 #1d5fa8}
 .btn.win:hover{box-shadow:0 8px 0 #1d5fa8}.btn.win:active{box-shadow:0 1px 0 #1d5fa8}
 .btn.win::after{animation-delay:1.4s}
+.btn.iph{background:#f3efff;color:#120a2a;box-shadow:0 6px 0 #8f86c2}
+.btn.iph:hover{box-shadow:0 8px 0 #8f86c2}.btn.iph:active{box-shadow:0 1px 0 #8f86c2}
+.btn.iph::after{animation-delay:.7s}
 .size{font-size:13px;color:var(--dim);text-align:center;direction:ltr}
 ol{padding-right:22px;font-size:15px;color:#ddd6ff}
 ol li{margin:4px 0}
@@ -104,7 +107,6 @@ b{color:#fff}
 .note h3{font-size:18px;color:var(--gold);margin-bottom:10px;line-height:1.6}
 .note .spin{display:inline-block;animation:spin 2.5s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.ios{display:none;margin-bottom:18px;background:#3a0f1f;border:3px solid #ff5f6d;padding:16px 18px}
 .reveal{opacity:0;transform:translateY(40px);transition:opacity .6s,transform .6s cubic-bezier(.2,1.2,.4,1)}
 .reveal.in{opacity:1;transform:none}
 footer{text-align:center;color:#6f66a3;font-size:11px;padding:20px;line-height:2}
@@ -164,7 +166,6 @@ footer a{color:var(--dim)}
 </header>
 
 <main id="get">
-  <div class="ios" id="ios">📵 اللعبة حالياً <b>مش متوفرة للآيفون</b>. فيك تلعبها على موبايل أندرويد أو على كمبيوتر ويندوز.</div>
 
   <div class="cards">
     <section class="card reveal" id="c-android">
@@ -177,6 +178,19 @@ footer a{color:var(--dim)}
         <li>افتح الملف من الإشعارات أو من «التنزيلات».</li>
         <li>إذا سألك، اسمح <b>بتثبيت التطبيقات من هذا المصدر</b>.</li>
         <li>اضغط <b>تثبيت</b>. خلص! 🎮</li>
+      </ol>
+    </section>
+
+    <section class="card reveal" id="c-iphone">
+      <h2><svg viewBox="0 0 24 24" fill="#f3efff"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>آيفون</h2>
+      <div class="tag" id="t-iphone"></div>
+      <a class="btn iph" id="dl-iphone" href="play/">▶ العب على الآيفون</a>
+      <div class="size">≈ 120 MB · أول مرة بس</div>
+      <ol>
+        <li>افتح الرابط من <b>سفاري</b> واضغط الزر فوق.</li>
+        <li>اضغط زر <b>المشاركة</b> (المربع اللي فيه سهم لفوق).</li>
+        <li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
+        <li>افتح اللعبة من الأيقونة ولفّ التلفون بالعرض. 🎮</li>
       </ol>
     </section>
 
@@ -210,9 +224,9 @@ footer a{color:var(--dim)}
   /* ---- device ---- */
   const ua = navigator.userAgent, isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isWin = /Windows/i.test(ua);
   const mark = (id, txt) => { $('c-' + id).classList.add('me'); $('t-' + id).textContent = txt; };
-  if (isAndroid) mark('android', '★ هاد إلك — جهازك أندرويد');
+  if (isIOS) { } else if (isAndroid) mark('android', '★ هاد إلك — جهازك أندرويد');
   else if (isWin) { mark('windows', '★ هاد إلك — جهازك ويندوز'); document.querySelector('.cards').prepend($('c-windows')); }
-  if (isIOS) $('ios').style.display = 'block';
+  if (isIOS) { mark('iphone', '★ هاد إلك — جهازك آيفون'); document.querySelector('.cards').prepend($('c-iphone')); }
 
   /* ---- latest version + sizes ---- */
   const mb = n => (n / 1048576).toFixed(0) + ' MB';
