@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Clash — تحميل اللعبة</title>
+<meta name="description" content="Campus Clash: University Showdown — لعبة قتال الجامعة. حمّلها على أندرويد أو ويندوز.">
+<meta property="og:title" content="Campus Clash: University Showdown">
+<meta property="og:description" content="حمّل اللعبة على أندرويد أو ويندوز — التحديثات بتوصل لحالها">
+<meta property="og:image" content="https://campusclash.github.io/assets/arena0.webp">
+<meta name="theme-color" content="#05030b">
+<link rel="icon" href="assets/icon.png">
+<style>
+@font-face{font-family:'PS2P';src:url(assets/press-start-2p.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#05030b;--panel:rgba(14,9,34,.9);--line:#3b2f7a;--gold:#ffcf3a;--green:#3dff7a;--blue:#4aa8ff;--pink:#ff4fa3;--txt:#f3efff;--dim:#a99fd6}
+html{scroll-behavior:smooth}
+body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.6;overflow-x:hidden}
+.px{font-family:'PS2P',monospace}
+
+/* ---------- hero: a little fight ---------- */
+.hero{position:relative;height:min(100vh,860px);min-height:560px;overflow:hidden;isolation:isolate}
+.bg{position:absolute;inset:-6%;background:url(assets/arena0.webp) center/cover;animation:pan 26s ease-in-out infinite alternate;z-index:-3}
+@keyframes pan{from{transform:scale(1.06) translateX(-1.5%)}to{transform:scale(1.14) translateX(1.5%)}}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(5,3,11,.55),rgba(5,3,11,.15) 35%,rgba(5,3,11,.35) 70%,var(--bg))}
+#sparks{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.stage{position:absolute;inset:0;transition:transform .05s}
+.stage.shake{animation:shake .32s linear}
+@keyframes shake{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+
+/* HUD */
+.hud{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:min(94vw,1000px);display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;direction:ltr;z-index:3;
+  opacity:0;animation:drop .6s .2s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-40px)}to{opacity:1;transform:translate(-50%,0)}}
+.bar{position:relative}
+.bar .nm{font-size:clamp(8px,1.4vw,12px);color:#fff;text-shadow:2px 2px 0 #000;margin-bottom:6px}
+.bar.r .nm{text-align:right}
+.hp{height:clamp(12px,2.2vw,20px);background:#300a14;border:3px solid #fff;box-shadow:0 0 0 3px #000;position:relative;overflow:hidden}
+.hp i{position:absolute;inset:0;background:linear-gradient(#7dffa0,#1ec95a);transform-origin:left;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.hp b{position:absolute;inset:0;background:#ff5f6d;transform-origin:left;transition:transform .9s .35s ease-out}
+.bar.r .hp i,.bar.r .hp b{transform-origin:right}
+.timer{font-size:clamp(16px,3vw,28px);color:#fff;background:#0b0820;border:3px solid #fff;box-shadow:0 0 0 3px #000;padding:8px 10px;min-width:2.6em;text-align:center}
+
+/* fighters */
+.ftr{position:absolute;bottom:4%;height:min(64vh,560px);z-index:2;direction:ltr}
+.ftr img{height:100%;display:block;image-rendering:pixelated;filter:drop-shadow(0 10px 18px rgba(0,0,0,.7))}
+.ftr .body{height:100%;animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(6px) scaleY(.985)}}
+.ftr.l{left:max(-4vw,calc(50% - 640px))}
+.ftr.r{right:max(-4vw,calc(50% - 640px))}
+.ftr.r img{transform:scaleX(-1)}
+.ftr{transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .3s}
+.ftr.l.out{transform:translateX(-120%);opacity:0}
+.ftr.r.out{transform:translateX(120%);opacity:0}
+.ftr.l.hit{animation:lungeL .42s ease-out}
+.ftr.r.hit{animation:lungeR .42s ease-out}
+@keyframes lungeL{30%{transform:translateX(22vw) rotate(4deg)}100%{transform:none}}
+@keyframes lungeR{30%{transform:translateX(-22vw) rotate(-4deg)}100%{transform:none}}
+.ftr.hurt img{animation:hurt .4s steps(2) 1}
+@keyframes hurt{0%,100%{filter:brightness(4) drop-shadow(0 0 0 #fff)}50%{filter:none}}
+.ftr.hurt{animation:knock .4s ease-out}
+.ftr.l.hurt{--k:-28px}.ftr.r.hurt{--k:28px}
+@keyframes knock{30%{transform:translateX(var(--k))}}
+.pow{position:absolute;z-index:4;font-size:clamp(16px,3vw,30px);color:var(--gold);text-shadow:3px 3px 0 #c0392b,6px 6px 0 #000;pointer-events:none;animation:pow .7s ease-out forwards}
+@keyframes pow{0%{transform:scale(.2) rotate(-12deg);opacity:1}40%{transform:scale(1.25) rotate(6deg)}100%{transform:scale(1) translateY(-40px);opacity:0}}
+
+/* title */
+.title{position:absolute;top:21%;left:0;right:0;text-align:center;z-index:3;pointer-events:none}
+h1{font-size:clamp(34px,8.5vw,88px);line-height:1.12;color:var(--gold);text-shadow:4px 4px 0 #8a3b00,8px 8px 0 #000;letter-spacing:2px;display:inline-block;animation:slam .7s .5s cubic-bezier(.2,1.6,.4,1) both,glow 2.4s 1.4s ease-in-out infinite}
+@keyframes slam{from{transform:scale(3.5);opacity:0;filter:blur(6px)}to{transform:none;opacity:1}}
+@keyframes glow{50%{text-shadow:4px 4px 0 #8a3b00,8px 8px 0 #000,0 0 32px rgba(255,207,58,.65)}}
+.sub{font-size:clamp(9px,2vw,15px);color:#bfe3ff;margin-top:16px;text-shadow:2px 2px 0 #000;animation:fadeup .6s 1.1s both}
+.ver{display:inline-block;margin-top:16px;font-size:11px;background:rgba(0,0,0,.65);border:2px solid var(--line);padding:8px 12px;direction:ltr;animation:fadeup .6s 1.3s both}
+@keyframes fadeup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.vs{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);z-index:3;font-size:clamp(26px,6vw,64px);color:#fff;text-shadow:4px 4px 0 var(--pink),8px 8px 0 #000;opacity:0;pointer-events:none}
+.vs.on{animation:vs 1.1s ease-out}
+@keyframes vs{0%{opacity:0;transform:translate(-50%,-50%) scale(4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+.flash.on{animation:flash .35s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.cta{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:4;font-size:16px;font-weight:800;color:#fff;text-decoration:none;background:rgba(0,0,0,.55);border:2px solid #fff;padding:12px 16px;animation:fadeup .6s 1.6s both,bob 1.4s 2.2s ease-in-out infinite;white-space:nowrap}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+
+/* ---------- downloads ---------- */
+main{max-width:980px;margin:0 auto;padding:30px 16px 60px;position:relative}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{background:var(--panel);border:3px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:14px;position:relative}
+.card.me{border-color:var(--gold);animation:me 2s ease-in-out infinite}
+@keyframes me{50%{box-shadow:0 0 0 3px rgba(255,207,58,.25),0 0 46px rgba(255,207,58,.25)}}
+.card h2{font-size:22px;font-weight:800;line-height:1.5;display:flex;align-items:center;gap:12px}
+.card h2 svg{width:30px;height:30px;flex:none}
+.tag{font-size:12px;color:var(--gold);min-height:1.2em}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:800;text-decoration:none;color:#06140b;background:var(--green);padding:18px 14px;box-shadow:0 6px 0 #138a3a;transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 8px 0 #138a3a}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #138a3a}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 2.8s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.btn.win{background:var(--blue);color:#04101e;box-shadow:0 6px 0 #1d5fa8}
+.btn.win:hover{box-shadow:0 8px 0 #1d5fa8}.btn.win:active{box-shadow:0 1px 0 #1d5fa8}
+.btn.win::after{animation-delay:1.4s}
+.size{font-size:13px;color:var(--dim);text-align:center;direction:ltr}
+ol{padding-right:22px;font-size:15px;color:#ddd6ff}
+ol li{margin:4px 0}
+b{color:#fff}
+.note{margin-top:22px;background:var(--panel);border:3px solid var(--line);padding:20px 22px;font-size:15px}
+.note h3{font-size:18px;color:var(--gold);margin-bottom:10px;line-height:1.6}
+.note .spin{display:inline-block;animation:spin 2.5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ios{display:none;margin-bottom:18px;background:#3a0f1f;border:3px solid #ff5f6d;padding:16px 18px}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .6s,transform .6s cubic-bezier(.2,1.2,.4,1)}
+.reveal.in{opacity:1;transform:none}
+footer{text-align:center;color:#6f66a3;font-size:11px;padding:20px;line-height:2}
+footer a{color:var(--dim)}
+@media (max-width:700px){
+  .ftr{height:44vh;bottom:9%}
+  .title{top:17%}
+  .ftr.l.hit{animation-name:lungeLs}.ftr.r.hit{animation-name:lungeRs}
+}
+@keyframes lungeLs{30%{transform:translateX(12vw)}}
+@keyframes lungeRs{30%{transform:translateX(-12vw)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="bg"></div>
+  <canvas id="sparks"></canvas>
+  <div class="stage" id="stage">
+    <div class="hud px">
+      <div class="bar"><div class="nm" id="n1">MOHAMED AHMED</div><div class="hp"><b id="d1"></b><i id="h1"></i></div></div>
+      <div class="timer" id="tm">99</div>
+      <div class="bar r"><div class="nm" id="n2">MAKKI</div><div class="hp"><b id="d2"></b><i id="h2"></i></div></div>
+    </div>
+    <div class="ftr l" id="p1"><div class="body"><img id="i1" src="assets/f/mohamed_ahmed.webp" alt=""></div></div>
+    <div class="ftr r" id="p2"><div class="body"><img id="i2" src="assets/f/makki.webp" alt=""></div></div>
+    <div class="title">
+      <h1 class="px">CAMPUS<br>CLASH</h1>
+      <div class="sub px">UNIVERSITY SHOWDOWN</div>
+      <div class="ver px" id="ver">LATEST VERSION</div>
+    </div>
+    <div class="vs px" id="vs">VS</div>
+  </div>
+  <div class="flash" id="flash"></div>
+  <a class="cta" href="#get">▼ تحميل اللعبة ▼</a>
+</header>
+
+<main id="get">
+  <div class="ios" id="ios">📵 اللعبة حالياً <b>مش متوفرة للآيفون</b>. فيك تلعبها على موبايل أندرويد أو على كمبيوتر ويندوز.</div>
+
+  <div class="cards">
+    <section class="card reveal" id="c-android">
+      <h2><svg viewBox="0 0 24 24" fill="#3dff7a"><path d="M17.6 9.48l1.84-3.18a.38.38 0 10-.66-.38l-1.86 3.22A11.4 11.4 0 0012 8.1c-1.76 0-3.42.38-4.92 1.04L5.22 5.92a.38.38 0 10-.66.38L6.4 9.48A10.8 10.8 0 001 18h22a10.8 10.8 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>أندرويد</h2>
+      <div class="tag" id="t-android"></div>
+      <a class="btn" id="dl-android" href="https://github.com/ms2057723-rgb/campus-clash/releases/latest/download/CampusClash.apk">⬇ تحميل للموبايل</a>
+      <div class="size" id="s-android"></div>
+      <ol>
+        <li>اضغط <b>تحميل</b> وانتظر لحتى يخلص.</li>
+        <li>افتح الملف من الإشعارات أو من «التنزيلات».</li>
+        <li>إذا سألك، اسمح <b>بتثبيت التطبيقات من هذا المصدر</b>.</li>
+        <li>اضغط <b>تثبيت</b>. خلص! 🎮</li>
+      </ol>
+    </section>
+
+    <section class="card reveal" id="c-windows">
+      <h2><svg viewBox="0 0 24 24" fill="#4aa8ff"><path d="M2 4.5l8-1.1v7.9H2V4.5zm9-1.24L22 1.7v9.6H11V3.26zM2 12.7h8v7.9l-8-1.1v-6.8zm9 0h11v9.6l-11-1.56V12.7z"/></svg>ويندوز</h2>
+      <div class="tag" id="t-windows"></div>
+      <a class="btn win" id="dl-windows" href="https://github.com/ms2057723-rgb/campus-clash/releases/latest/download/CampusClash-Setup.exe">⬇ تحميل للكمبيوتر</a>
+      <div class="size" id="s-windows"></div>
+      <ol>
+        <li>اضغط <b>تحميل</b> وشغّل الملف.</li>
+        <li>إذا طلعت شاشة زرقا «Windows protected your PC» اضغط <b>More info</b> ثم <b>Run anyway</b>.</li>
+        <li>اللعبة بتنزل وبتفتح لحالها، وبيصير في أيقونة عالـ Desktop.</li>
+        <li>بتنلعب بالكيبورد أو بيد PS5. 🎮</li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="note reveal">
+    <h3><span class="spin">🔄</span> التحديثات</h3>
+    ما في داعي ترجع لهون كل مرة. لما ينزل تحديث جديد، بيطلع زر أخضر <b>«UPDATE»</b> بالقائمة الرئيسية جوّا اللعبة. اضغطه وبتتحدّث اللعبة، وحفظك بيضل متل ما هو.
+  </div>
+</main>
+
+<footer class="px">CAMPUS CLASH · <a href="https://github.com/ms2057723-rgb/campus-clash/releases">ALL VERSIONS</a></footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- device ---- */
+  const ua = navigator.userAgent, isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isWin = /Windows/i.test(ua);
+  const mark = (id, txt) => { $('c-' + id).classList.add('me'); $('t-' + id).textContent = txt; };
+  if (isAndroid) mark('android', '★ هاد إلك — جهازك أندرويد');
+  else if (isWin) { mark('windows', '★ هاد إلك — جهازك ويندوز'); document.querySelector('.cards').prepend($('c-windows')); }
+  if (isIOS) $('ios').style.display = 'block';
+
+  /* ---- latest version + sizes ---- */
+  const mb = n => (n / 1048576).toFixed(0) + ' MB';
+  fetch('https://api.github.com/repos/ms2057723-rgb/campus-clash/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(r => r.ok ? r.json() : null).then(j => {
+      if (!j) return;
+      $('ver').textContent = 'VERSION ' + String(j.tag_name).replace(/^v/i, '');
+      for (const a of j.assets || []) {
+        if (a.name === 'CampusClash.apk') $('s-android').textContent = mb(a.size) + ' · ' + a.download_count + ' downloads';
+        if (a.name === 'CampusClash-Setup.exe') $('s-windows').textContent = mb(a.size) + ' · ' + a.download_count + ' downloads';
+      }
+    }).catch(() => { });
+
+  /* ---- reveal on scroll ---- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i * .12) + 's'; io.observe(el); });
+
+  /* ---- sparks ---- */
+  const cv = $('sparks'), cx = cv.getContext('2d'); let P = [];
+  const fit = () => { cv.width = cv.offsetWidth * devicePixelRatio; cv.height = cv.offsetHeight * devicePixelRatio; };
+  fit(); addEventListener('resize', fit);
+  for (let i = 0; i < 50; i++) P.push({ x: Math.random(), y: Math.random(), v: .0006 + Math.random() * .0016, s: 1 + Math.random() * 3, h: Math.random() < .5 ? '255,207,58' : '255,120,60', a: Math.random() * 6 });
+  const burst = (x, y) => { for (let i = 0; i < 26; i++) { const t = Math.random() * 6.28, sp = .004 + Math.random() * .012; P.push({ x, y, vx: Math.cos(t) * sp, vy: Math.sin(t) * sp, s: 2 + Math.random() * 4, h: '255,255,200', life: 1 }); } };
+  (function loop() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    P = P.filter(p => p.life === undefined || p.life > 0);
+    for (const p of P) {
+      if (p.life !== undefined) { p.x += p.vx; p.y += p.vy; p.vy += .0004; p.life -= .03; }
+      else { p.y -= p.v; p.a += .03; p.x += Math.sin(p.a) * .0006; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } }
+      const al = p.life !== undefined ? p.life : .35 + .35 * Math.sin(p.a * 2);
+      cx.fillStyle = `rgba(${p.h},${al})`; const s = p.s * devicePixelRatio;
+      cx.fillRect(p.x * cv.width, p.y * cv.height, s, s);
+    }
+    if (!calm) requestAnimationFrame(loop);
+  })();
+
+  /* ---- the little fight in the background ---- */
+  if (calm) return;
+  const ROSTER = [['mohamed_ahmed', 'MOHAMED AHMED'], ['makki', 'MAKKI'], ['ramy', 'RAMY'], ['yazan', 'YAZAN'], ['hamza', 'HAMZA'], ['rawan', 'RAWAN'], ['taha', 'TAHA'], ['maher', 'MAHER'], ['joo_amr', 'JOO AMR']];
+  ROSTER.forEach(r => { const im = new Image(); im.src = 'assets/f/' + r[0] + '.webp'; });
+  const WORDS = ['POW!', 'BAM!', 'COMBO!', 'K.O.?', 'ULTRA!', 'HIT!'];
+  const F = [{ el: $('p1'), im: $('i1'), nm: $('n1'), hp: $('h1'), dmg: $('d1'), v: 100 }, { el: $('p2'), im: $('i2'), nm: $('n2'), hp: $('h2'), dmg: $('d2'), v: 100 }];
+  let pick = [0, 1], t = 99;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const setHP = f => { f.hp.style.transform = `scaleX(${f.v / 100})`; f.dmg.style.transform = `scaleX(${f.v / 100})`; };
+  const again = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+  setInterval(() => { t = t > 0 ? t - 1 : 99; $('tm').textContent = String(t).padStart(2, '0'); }, 1000);
+
+  async function hit(a) {
+    const A = F[a], D = F[1 - a];
+    again(A.el, 'hit'); await sleep(140);
+    again(D.el, 'hurt'); again($('stage'), 'shake');
+    D.v = Math.max(0, D.v - (12 + Math.random() * 18)); setHP(D);
+    const r = D.el.getBoundingClientRect(), hr = $('stage').getBoundingClientRect();
+    const x = (r.left + r.width * (a ? .7 : .3) - hr.left) / hr.width, y = (r.top + r.height * .35 - hr.top) / hr.height;
+    burst(x, y);
+    const w = document.createElement('div'); w.className = 'pow px'; w.textContent = WORDS[Math.random() * WORDS.length | 0];
+    w.style.left = (x * 100) + '%'; w.style.top = (y * 100 - 8) + '%'; $('stage').appendChild(w); setTimeout(() => w.remove(), 700);
+    return D.v <= 0;
+  }
+  async function newRound() {
+    F.forEach(f => f.el.classList.add('out')); await sleep(450);
+    let a = Math.random() * ROSTER.length | 0, b; do b = Math.random() * ROSTER.length | 0; while (b === a);
+    pick = [a, b];
+    F.forEach((f, i) => { f.im.src = 'assets/f/' + ROSTER[pick[i]][0] + '.webp'; f.nm.textContent = ROSTER[pick[i]][1]; f.v = 100; setHP(f); });
+    again($('flash'), 'on'); again($('vs'), 'on');
+    F.forEach(f => f.el.classList.remove('out')); await sleep(1300);
+  }
+  (async function fight() {
+    F.forEach(setHP); await sleep(1800); again($('vs'), 'on'); await sleep(1200);
+    for (;;) {
+      if (document.hidden) { await sleep(500); continue; }
+      const ko = await hit(Math.random() < .5 ? 0 : 1);
+      if (ko) { again($('flash'), 'on'); await sleep(1100); await newRound(); }
+      else await sleep(900 + Math.random() * 900);
+    }
+  })();
+
+  /* parallax with mouse / phone tilt */
+  const bg = document.querySelector('.bg');
+  const par = (x, y) => { bg.style.translate = `${x * -18}px ${y * -10}px`; };
+  addEventListener('pointermove', e => par(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5));
+  addEventListener('deviceorientation', e => { if (e.gamma != null) par(Math.max(-1, Math.min(1, e.gamma / 30)) / 2, Math.max(-1, Math.min(1, (e.beta - 45) / 30)) / 2); });
+})();
+</script>
+</body>
+</html>
