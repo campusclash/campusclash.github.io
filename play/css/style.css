@@ -235,3 +235,10 @@ html.touch,html.touch body{touch-action:none;-webkit-user-select:none;user-selec
 #rotate .en{font:12px 'Press Start 2P',monospace;color:#ffcf3a}
 @keyframes rotPh{50%{transform:rotate(90deg)}}
 @media (orientation:portrait){html.touch #rotate{display:flex}}
+/* phone: back / main-menu buttons outside fights */
+#tnav{position:fixed;z-index:90;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));display:none;gap:8px}
+#tnav.show{display:flex}
+#tnav button{font:10px 'Press Start 2P',monospace;color:#fff;background:rgba(10,6,30,.75);border:2px solid rgba(255,255,255,.7);border-radius:10px;padding:9px 10px;
+  text-shadow:1px 1px 0 #000;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#tnav button:active{background:rgba(255,207,58,.6);transform:scale(.95)}
+#touchpad .tp-pause{width:auto!important;padding:0 12px;font-size:12px!important}

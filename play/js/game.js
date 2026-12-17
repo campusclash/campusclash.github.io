@@ -407,7 +407,7 @@ const TOUCH = {
     const el = this.el = document.createElement('div'); el.id = 'touchpad';
     el.innerHTML = `
       <div class="tp-stick" data-stick><div class="tp-knob"></div></div>
-      <button class="tp-b tp-pause" data-b="options" aria-label="Pause">II</button>
+      <button class="tp-b tp-pause" data-b="options" aria-label="Pause">II PAUSE</button>
       <div class="tp-face">
         <button class="tp-b tp-tri" data-b="triangle" aria-label="Heavy">△</button>
         <button class="tp-b tp-sq" data-b="square" aria-label="Light">□</button>
@@ -418,6 +418,11 @@ const TOUCH = {
       <button class="tp-b tp-r1" data-b="r1" aria-label="Special 3">R1</button>
       <button class="tp-b tp-r2" data-b="r2" aria-label="Ultimate">ULT</button>`;
     document.body.appendChild(el);
+    const nav = this.nav = document.createElement('div'); nav.id = 'tnav';
+    nav.innerHTML = '<button data-nav="back">◀ BACK</button><button data-nav="home">⌂ MENU</button>';
+    document.body.appendChild(nav);
+    nav.addEventListener('pointerdown', e => { e.preventDefault(); AU.init(); }, { passive: false });
+    nav.addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b) return; try { navigator.vibrate && navigator.vibrate(12); } catch (x) { } if (b.dataset.nav === 'home') this.home(); else PAD.esc(); });
     const rot = document.createElement('div'); rot.id = 'rotate'; rot.innerHTML = '<div class="ic">📱↻</div><div>لفّ التلفون بالعرض</div><div class="en">ROTATE YOUR PHONE</div>'; document.body.appendChild(rot);
     const stick = el.querySelector('[data-stick]'), knob = el.querySelector('.tp-knob');
     const setB = (name, on) => { const b = this.gp.buttons[this.IDX[name]]; b.pressed = on; b.value = on ? 1 : 0; };
@@ -436,6 +441,7 @@ const TOUCH = {
       e.preventDefault(); AU.init();
       if (e.target.closest('[data-stick]')) { stickId = e.pointerId; stick.setPointerCapture(e.pointerId); stickMove(e); return; }
       const b = e.target.closest('[data-b]'); if (!b) return;
+      if (b.dataset.b === 'options') { PAD.esc(); try { navigator.vibrate && navigator.vibrate(12); } catch (x) { } return; }   // pause right away, even on a very quick tap
       this.held.set(e.pointerId, b.dataset.b); setB(b.dataset.b, true); b.classList.add('on');
       try { navigator.vibrate && navigator.vibrate(12); } catch (x) { }
     });
@@ -456,6 +462,23 @@ const TOUCH = {
     const fight = typeof G !== 'undefined' && G.screen === 'fight' && G.B && !G.B.paused && !(UI.stack && UI.stack.length);
     this.el.classList.toggle('show', !!fight);
     this.el.classList.toggle('fightui', !!fight);
+    if (typeof G === 'undefined') return;
+    const sc = G.screen, over = !!(UI.stack && UI.stack.length), paused = sc === 'fight' && G.B && G.B.paused;
+    let back = false, home = false, skip = false;
+    if (over) { back = !paused; home = false; }
+    else if (sc === 'menu') back = !$('#playList').classList.contains('hidden');
+    else if (sc === 'select' || sc === 'stage') { back = true; home = true; }
+    else if (sc === 'vs' || sc === 'results') home = true;
+    else if (sc === 'story') { back = true; home = true; skip = ['talk', 'card', 'cliff'].includes(STORY.ph); }
+    const [bb, hb] = this.nav.children;
+    bb.style.display = back ? '' : 'none'; hb.style.display = home ? '' : 'none';
+    bb.textContent = skip ? 'SKIP ▶▶' : '◀ BACK';
+    this.nav.classList.toggle('show', back || home);
+  },
+  /* straight back to the main menu from anywhere outside a running fight */
+  home() {
+    if (G.screen === 'story') { try { STORY.stopVoice(); STORY.stopVideo(); SCORE.stop(0.6); STORY.duck(1); } catch (e) { } }
+    UI.closeAll(); SFX.back(); G.toMenu();
   }
 };
 
@@ -4732,7 +4755,7 @@ const PREVIEW_SEQ = [0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 4, 5, 6, 7, 8, 9, 10, 1
 /* ---------------- generic keyboard navigation ---------------- */
 const NAV = {
   items: [], i: 0,
-  set(items, i = 0) { this.items = items.filter(Boolean); this.i = i; this.hl(); this.items.forEach((b, k) => { b.onmouseenter = () => { if (this.items.includes(b) && this.i !== this.items.indexOf(b)) { this.i = this.items.indexOf(b); this.hl(); SFX.hover(); } }; }); },
+  set(items, i = 0) { this.items = items.filter(b => b && b.style.display !== 'none'); this.i = i; this.hl(); this.items.forEach((b, k) => { b.onmouseenter = () => { if (this.items.includes(b) && this.i !== this.items.indexOf(b)) { this.i = this.items.indexOf(b); this.hl(); SFX.hover(); } }; }); },
   hl() { this.items.forEach((b, k) => b.classList.toggle('sel', k === this.i)); },
   move(d) { if (!this.items.length) return; this.i = (this.i + d + this.items.length) % this.items.length; this.hl(); SFX.hover(); },
   ok() { const b = this.items[this.i]; if (b) b.click(); }
@@ -5935,8 +5958,9 @@ const UI = {
 };
 /* two-step exit: first press asks, second press quits (avoids closing the game by accident during a demo) */
 function doExit(btn) {
-  if (!window.desktop) return;
-  if (btn.dataset.armed) { window.desktop.quit(); return; }
+  const CAPAPP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (!window.desktop && !CAPAPP) return;
+  if (btn.dataset.armed) { if (window.desktop) window.desktop.quit(); else CAPAPP.exitApp(); return; }
   const lab = btn.textContent; btn.dataset.armed = '1'; btn.textContent = 'PRESS AGAIN TO EXIT';
   setTimeout(() => { delete btn.dataset.armed; btn.textContent = lab; }, 3000);
 }
@@ -6517,13 +6541,18 @@ async function boot() {
   if (ASSET_ISSUES.length) $('#loadwarn').textContent = 'Could not load: ' + ASSET_ISSUES.join(', ') + ' — fallback graphics in use for those.';
   UI.ready = true;
   if (KEYS_MIGRATED) setTimeout(() => UI.toast('CONTROLS UPDATED', 'NEW KEYS FOR SPECIAL 1 / 2 / 3'), 800);
-  if (window.desktop) {   // desktop app only: EXIT buttons (the browser build has none, the tab can simply be closed)
+  const CAPAPP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+  if (window.desktop || CAPAPP) {   // desktop app / Android app: EXIT buttons (the browser build has none, the tab can simply be closed)
     for (const [list, label] of [[$('#mainList'), 'EXIT GAME'], [$('#pausePanel'), 'EXIT GAME']]) {
       const b = document.createElement('button'); b.className = 'mbtn'; b.dataset.act = 'exit'; b.textContent = label; list.appendChild(b);
     }
   }
   document.querySelectorAll('#mainList .mbtn, #playList .mbtn').forEach(b => b.onclick = () => MENUACT.run(b.dataset.act));
   UPD.init();
+  if (TOUCH.on) {   // phone / tablet: 2 players on one screen is not playable with touch buttons
+    const two = $('#playList [data-act="2p"]');
+    if (two) setInterval(() => { const pads = PAD.list().some(g => g !== TOUCH.gp); two.style.display = pads ? '' : 'none'; }, 1000), two.style.display = 'none';
+  }
   // Android app: the phone's back button works like ESC (pause in a fight, back in menus)
   try { const CA = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (CA) CA.addListener('backButton', () => PAD.esc()); } catch (e) { }
   document.querySelectorAll('#pausePanel .mbtn').forEach(b => b.onclick = () => {
